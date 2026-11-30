@@ -362,18 +362,38 @@ $card2 = New-Card 154
 $card2.Controls.Add((New-Lbl 'Смотреть онлайн по ссылке или названию' 18 14 0 $fontCard $colText))
 $card2.Controls.Add((New-Lbl 'Вставьте ссылку (YouTube, VK, RuTube, Кинопоиск и др.) или введите название аниме, фильма, сериала:' 18 42 820 $fontSmall $colMuted))
 
+# Однострочный TextBox в WinForms игнорирует заданную высоту (подстраивается под
+# шрифт: 25 px вместо 28) и рисует системную серую рамку. Кнопка «Вставить из
+# буфера» рядом — 28 px с рамкой #52525b, из-за чего строка выглядела кривой.
+# Оборачиваем поле в панель-рамку того же размера и цвета, что и у кнопки.
+# AutoSize=$false обязателен: иначе TextBox сожмётся до высоты шрифта (18 px)
+# и в панели останется полоса другого цвета.
+$urlFrame = New-Object System.Windows.Forms.Panel
+$urlFrame.Location = New-Object System.Drawing.Point(18, 62)
+$urlFrame.Size = New-Object System.Drawing.Size(618, 28)
+$urlFrame.BackColor = $colFieldHi
+$urlFrame.Padding = New-Object System.Windows.Forms.Padding(1)
+
 $urlBox = New-Object System.Windows.Forms.TextBox
-$urlBox.Location = New-Object System.Drawing.Point(18, 62)
-$urlBox.Size = New-Object System.Drawing.Size(618, 28)
+$urlBox.AutoSize = $false
+$urlBox.Dock = [System.Windows.Forms.DockStyle]::Fill
 $urlBox.BackColor = $colField
 $urlBox.ForeColor = $colText
-$urlBox.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
+$urlBox.BorderStyle = [System.Windows.Forms.BorderStyle]::None
 $urlBox.Font = New-Object System.Drawing.Font('Segoe UI', 10)
-$card2.Controls.Add($urlBox)
+$urlFrame.Controls.Add($urlBox)
+$card2.Controls.Add($urlFrame)
 
 # кнопка в стиле остальных кнопок приложения (заливка + тонкая рамка)
 $btnPaste = New-Btn 'Вставить из буфера' 648 62 226 28 $colField $colFieldHi $fontBtn $colText 1 '#52525b'
 $card2.Controls.Add($btnPaste)
+
+# Метка с подсказкой выше имеет высоту 22 px (New-Lbl) и заходит на строку ввода
+# на 2 px. Контролы рисуются в порядке добавления, поэтому метка перекрывала
+# верх строки: у поля и у кнопки «Вставить из буфера» срезалась верхняя рамка,
+# и кнопка выглядела обрезанной сверху. Поднимаем строку ввода на передний план.
+$urlFrame.BringToFront()
+$btnPaste.BringToFront()
 
 $tip = New-Object System.Windows.Forms.ToolTip
 $tip.SetToolTip($btnPaste, 'Вставить ссылку или название из буфера обмена (Ctrl+V)')
